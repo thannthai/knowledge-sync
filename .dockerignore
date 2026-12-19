@@ -1,0 +1,11 @@
+# Keep secrets, local state and non-runtime files out of the image.
+.env
+.env.*
+.git/
+.venv/
+articles/
+tests/
+docs/
+CLAUDE.md
+__pycache__/
+.pytest_cache/
