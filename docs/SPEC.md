@@ -107,11 +107,11 @@ Do not call the content endpoint for chunk counting.
 
 **Docker.** Use `ENTRYPOINT ["python", "main.py"]` so flags can be passed. Exclude `.env`, `.git/` and `articles/` through `.dockerignore`. Set `TIKTOKEN_CACHE_DIR` and load `cl100k_base` during the image build so the runtime image needs no network for the tokenizer. Keep that cache readable by the runtime user.
 
-**Retries and timeouts.** Bound every network call. Use urllib3 `Retry` for Zendesk GETs and SDK retries for OpenAI reads, honoring Retry-After. Stop immediately on invalid credentials. Continue other articles after an isolated failure.
+**Retries and timeouts.** Bound every network call. Use urllib3 `Retry` for Zendesk GETs and SDK retries for OpenAI reads, honoring Retry-After. Chunk observation uses the client without retries. Stop the run immediately on an authentication or permission error (HTTP 401 or 403) from any OpenAI call, including chunk observation. Continue other articles after an isolated failure.
 
 **Schedule.** Run the image as a Render Cron Job with schedule `0 0 * * *` (UTC).
 
-**Logging and exit.** Log UTC time, article ID, action and error category per article. Always print the final summary, including on partial failure. Count each valid article once across added, updated, skipped and failed. Exit 0 after a complete pass, including an unchanged run. Exit nonzero for any failed ID, incomplete inventory or configuration error. Warnings never change the exit code.
+**Logging and exit.** Log UTC time, article ID, action and error category per article. Always print the final summary, including on partial failure and when the run stops early. A run that stopped early appends `aborted=<category>` to the summary (`config`, `source`, `validation`, `inventory`, `auth`, `local_write` or `unexpected`). Never log exception messages, because SDK messages can echo parts of the API key or the response. Log the exception type, HTTP status and request ID instead. Count each valid article once across added, updated, skipped and failed. Exit 0 after a complete pass, including an unchanged run. Exit nonzero for any failed ID, incomplete inventory or configuration error. Warnings never change the exit code.
 
 ```text
 2026-12-20T00:00:07Z summary added=2 updated=1 skipped=420 failed=0 warnings=0 files_indexed=3 chunks_estimated=8 chunks_observed=8
