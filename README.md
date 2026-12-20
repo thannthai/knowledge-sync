@@ -39,8 +39,8 @@ Docker: `docker build -t knowledge-sync .` then `docker run --rm --env-file .env
 
 ## Daily job
 
-A Render Cron Job runs the image at `0 0 * * *` UTC (07:00 GMT+7). The first run indexed all 399 articles in about 30 minutes (`added=399 failed=0`), and a repeat run skipped them all (`skipped=399`, nothing uploaded).
-Logs of the latest successful run: [docs/last-run.log](docs/last-run.log). <!-- TODO before submitting: add the file. -->
+A Render Cron Job runs the image at `0 0 * * *` UTC (07:00 GMT+7). The first run indexed all 399 articles in about 30 minutes (`added=399 failed=0`), and a repeat run skipped them all (`skipped=399`, nothing uploaded). The first scheduled run (07:00 GMT+7 on 20 Dec) did the same.
+Log of that scheduled run: [docs/last-run.log](docs/last-run.log).
 
 ## Chunking
 
